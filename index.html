@@ -1,0 +1,35 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VI Paris Role Play</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css"></head><body>
+<nav><b>VI PARIS RP</b><div><a href="#about">Serveur</a><a href="#rules">Règlement</a><a href="#join">Rejoindre</a><a href="admin.html">Staff</a></div></nav><div class="tri"></div>
+<header class="hero"><canvas id="cv" width="520" height="520"></canvas><p>Passe ta souris sur le logo</p>
+<div class="btns"><a class="btn b" id="dc" href="https://discord.gg/smwnnuNSrD" target="_blank">Discord</a><a class="btn r" id="tb" href="#" target="_blank" style="display:none">Boutique Tebex</a><a class="btn" href="#rules">Règlement</a></div></header>
+<section id="about"><h2>Le serveur</h2><div class="grid">
+<div class="card"><h3>IMMERSION</h3><p>Un roleplay sérieux dans une ambiance parisienne.</p></div>
+<div class="card"><h3>COMMUNAUTÉ</h3><p>Une équipe staff présente et des joueurs investis.</p></div>
+<div class="card"><h3>ÉVOLUTION</h3><p>Métiers, factions, entreprises et scénarios réguliers.</p></div></div></section>
+<section id="rules"><h2>Règlement</h2>
+<details open><summary>1 · Général</summary><ul><li>Respect de tous les joueurs et du staff, en jeu comme sur Discord.</li><li>Insultes, discriminations et harcèlement sont interdits.</li><li>Le staff a le dernier mot ; toute contestation se fait en ticket.</li><li>Pas d'usurpation d'identité ni de multi-comptes.</li></ul></details>
+<details><summary>2 · Roleplay</summary><ul><li>Reste dans ton personnage en permanence (pas de HRP en jeu).</li><li>FearRP : tu dois craindre pour ta vie face à une arme ou une menace.</li><li>Interdit : RDM, VDM, MetaGaming, PowerGaming, CarKill.</li><li>Un nouveau personnage ne conserve aucune connaissance de l'ancien.</li></ul></details>
+<details><summary>3 · Zones sûres</summary><ul><li>Aucune agression, vol ou braquage en zone sûre (hôpital, commissariat, concession…).</li><li>Pas de camping de zones sûres.</li></ul></details>
+<details><summary>4 · Braquages & illégal</summary><ul><li>Respect du nombre minimum de policiers et de participants fixé par le staff.</li><li>Un otage ne doit pas être maltraité sans raison RP.</li><li>Pas de braquage sans scénario ni motivation RP.</li></ul></details>
+<details><summary>5 · Forces de l'ordre & EMS</summary><ul><li>Respect des procédures et de la hiérarchie.</li><li>Abus de pouvoir sanctionné.</li><li>Ne jamais gêner une intervention médicale.</li></ul></details>
+<details><summary>6 · Triche & bugs</summary><ul><li>Mods menus, cheats et exploitation de bugs interdits.</li><li>Tout bug doit être signalé au staff.</li></ul></details>
+<details><summary>7 · Sanctions</summary><ul><li>Avertissement, kick, ban temporaire ou définitif selon la gravité.</li><li>Les sanctions sont consultables et contestables via ticket Discord.</li></ul></details></section>
+<section id="join"><h2>Rejoindre</h2><div class="btns" style="justify-content:flex-start"><a class="btn b" id="dc2" href="https://discord.gg/smwnnuNSrD" target="_blank">Rejoindre le Discord</a></div></section>
+<footer>© VI PARIS ROLE PLAY · NON AFFILIÉ À ROCKSTAR GAMES</footer>
+<script>
+fetch('/api/public').then(r=>r.json()).then(s=>{if(s.discord)dc.href=dc2.href=s.discord;if(s.tebex){tb.href=s.tebex;tb.style.display=''}}).catch(()=>{});
+const c=cv.getContext('2d'),S=5,P=[],m={x:-999,y:-999},img=new Image();img.src='logo.png';
+img.onload=()=>{const o=document.createElement('canvas');o.width=o.height=520;const x=o.getContext('2d');x.drawImage(img,0,0,520,520);
+const d=x.getImageData(0,0,520,520).data;
+for(let y=0;y<520;y+=S)for(let X=0;X<520;X+=S){const i=(y*520+X)*4,r=d[i],g=d[i+1],b=d[i+2];if(r+g+b>110)P.push({ox:X,oy:y,x:X,y:y,vx:0,vy:0,c:`rgb(${r},${g},${b})`})}
+loop()};
+cv.onmousemove=e=>{const r=cv.getBoundingClientRect();m.x=(e.clientX-r.left)*520/r.width;m.y=(e.clientY-r.top)*520/r.height};
+cv.onmouseleave=()=>m.x=m.y=-999;
+function loop(){c.clearRect(0,0,520,520);
+for(const p of P){const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);
+if(d<60){const f=(60-d)/60*6;p.vx+=dx/d*f;p.vy+=dy/d*f}
+p.vx+=(p.ox-p.x)*.06;p.vy+=(p.oy-p.y)*.06;p.vx*=.85;p.vy*=.85;p.x+=p.vx;p.y+=p.vy;
+c.fillStyle=p.c;c.fillRect(p.x,p.y,S-1,S-1)}
+requestAnimationFrame(loop)}
+</script></body></html>
