@@ -38,4 +38,7 @@ details ul{padding:0 20px 18px 40px;color:var(--mut);font-size:14px}details li{m
 .join h3{letter-spacing:4px;text-transform:uppercase;margin-bottom:10px}
 .join p{color:var(--mut);margin-bottom:26px}
 footer{border-top:1px solid var(--line);padding:30px;text-align:center;color:var(--mut);font-size:12px;letter-spacing:2px}
+footer .by{display:inline-flex;align-items:center;gap:8px;margin-left:18px;opacity:.55;transition:.2s;vertical-align:middle}
+footer .by:hover{opacity:1}
+footer .by img{height:18px;width:auto}
 @media(max-width:700px){nav div{display:none}.hero{padding-bottom:140px}}
