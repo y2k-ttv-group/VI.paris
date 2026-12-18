@@ -1,31 +1,78 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin · VI Paris RP</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css">
-<style>input,select{background:var(--bg);border:1px solid var(--line);color:var(--white);padding:10px;font:inherit;width:100%}
-table{width:100%;border-collapse:collapse;font-size:14px;margin:18px 0}th,td{border:1px solid var(--line);padding:8px;text-align:left}th{color:var(--mut);font-size:11px;letter-spacing:2px;text-transform:uppercase}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.btn.on{background:var(--blue);border-color:var(--blue)}.x{padding:4px 10px;font-size:11px}</style></head><body>
-<nav><b>ADMIN · VI PARIS RP</b><div><a href="/">Site</a><a href="#" onclick="sessionStorage.clear();location.reload()">Déconnexion</a></div></nav><div class="tri"></div>
-<section id="app"></section>
+<style>
+input,select{background:#05070d;border:1px solid #2a3558;color:#fff;padding:12px;font:inherit;width:100%;outline:none;user-select:text;-webkit-user-select:text}
+input:focus,select:focus{border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:18px 0}
+th,td{border:1px solid var(--line);padding:8px;text-align:left}
+th{color:var(--mut);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.btn.on{background:var(--blue);border-color:var(--blue)}.x{padding:4px 10px;font-size:11px}
+#login{max-width:360px}#login .line{display:flex;gap:8px;margin-bottom:14px}#login .line input{flex:1}
+#er{color:#ff5a66;margin-top:12px;min-height:22px;font-size:14px}
+</style></head><body>
+<nav><b>ADMIN · VI PARIS RP</b><div><a href="/">Site</a><a href="#" id="out">Déconnexion</a></div></nav><div class="tri"></div>
+
+<section>
+  <div id="login">
+    <h2>Connexion staff</h2>
+    <form id="lf" autocomplete="on">
+      <div class="line">
+        <input id="pw" name="password" type="password" placeholder="Mot de passe" autocomplete="current-password" autofocus>
+        <button type="button" class="btn x" id="eye">Afficher</button>
+      </div>
+      <button type="submit" class="btn b">Entrer</button>
+      <div id="er"></div>
+    </form>
+  </div>
+  <div id="app" style="display:none"></div>
+</section>
+
 <script>
 const F={players:[['name','Pseudo'],['license','Licence / Steam'],['job','Métier'],['status','Statut',['Actif','Whitelisté','Averti','Banni']],['note','Note']],
 staff:[['name','Nom'],['discord','Discord'],['grade','Grade',['Helper','Modérateur','Admin','Fondateur']]],
 resources:[['name','Ressource'],['status','État',['Actif','Maintenance','Désactivé','En dév']],['note','Notes']]};
 const T={players:'Joueurs',staff:'Staff',resources:'Ressources',settings:'Liens'};
-let D={},tab='players',tok=sessionStorage.t;const A=document.getElementById('app');
-const api=(u,m='GET',b)=>fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:b&&JSON.stringify(b)}).then(r=>{if(r.status==401){sessionStorage.clear();tok=0;login();throw 0}return r.status==204?null:r.json()});
+let D={},tab='players',tok=sessionStorage.getItem('t');
+const A=document.getElementById('app'),L=document.getElementById('login'),PW=document.getElementById('pw'),ER=document.getElementById('er');
+
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function login(){A.innerHTML='<h2>Connexion staff</h2><input id=pw type=password placeholder="Mot de passe" style="max-width:320px"><br><br><button class="btn b" id=go>Entrer</button> <span id=er style="color:var(--red)"></span>';
-const f=async()=>{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value})});
-if(!r.ok)return er.textContent='Refusé';tok=sessionStorage.t=(await r.json()).token;load()};go.onclick=f;pw.onkeydown=e=>e.key=='Enter'&&f()}
-async function load(){D=await api('data');draw()}
-function draw(){let h='<div class=tabs>'+Object.keys(T).map(k=>`<button class="btn ${k==tab?'on':''}" onclick="tab='${k}';draw()">${T[k]}</button>`).join('')+'</div>';
-if(tab=='settings'){h+=`<div class=row><input id=s1 placeholder="Lien Discord" value="${esc(D.settings.discord)}"><input id=s2 placeholder="Lien Tebex" value="${esc(D.settings.tebex)}"></div><br><button class="btn b" onclick="saveS()">Enregistrer</button>`}
-else{const f=F[tab];h+=`<div class=row id=nf>`+f.map(([k,l,o])=>o?`<select id=n_${k}>${o.map(x=>`<option>${x}</option>`).join('')}</select>`:`<input id=n_${k} placeholder="${l}">`).join('')+`<button class="btn r" onclick="add()">Ajouter</button></div>`;
-h+='<div style="overflow:auto"><table><tr>'+f.map(x=>`<th>${x[1]}</th>`).join('')+'<th></th></tr>'+D[tab].map(it=>'<tr>'+f.map(([k,,o])=>`<td>${o?`<select onchange="upd('${it.id}','${k}',this.value)">${o.map(x=>`<option ${x==it[k]?'selected':''}>${x}</option>`).join('')}</select>`:`<input value="${esc(it[k])}" onchange="upd('${it.id}','${k}',this.value)">`}</td>`).join('')+`<td><button class="btn x" onclick="del('${it.id}')">Suppr.</button></td></tr>`).join('')+'</table></div>'}
-A.innerHTML=h}
+function showLogin(){tok=null;sessionStorage.removeItem('t');A.style.display='none';L.style.display='block';setTimeout(()=>PW.focus(),50)}
+const api=(u,m='GET',b)=>fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:b?JSON.stringify(b):undefined})
+  .then(r=>{if(r.status==401){showLogin();throw new Error('401')}return r.status==204?null:r.json()});
+
+document.getElementById('eye').onclick=e=>{const h=PW.type=='password';PW.type=h?'text':'password';e.target.textContent=h?'Masquer':'Afficher'};
+document.getElementById('out').onclick=e=>{e.preventDefault();showLogin()};
+document.getElementById('lf').onsubmit=async e=>{
+  e.preventDefault();ER.textContent='';
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:PW.value})});
+    if(!r.ok){ER.textContent=r.status==401?'Mot de passe refusé.':'Erreur serveur ('+r.status+').';return}
+    tok=(await r.json()).token;sessionStorage.setItem('t',tok);PW.value='';start();
+  }catch(x){ER.textContent='Le serveur ne répond pas, réessaie dans quelques secondes.'}
+};
+
+async function start(){
+  try{D=await api('data');L.style.display='none';A.style.display='block';draw()}catch(x){}
+}
+function draw(){
+  let h='<div class=tabs>'+Object.keys(T).map(k=>`<button class="btn ${k==tab?'on':''}" onclick="tab='${k}';draw()">${T[k]}</button>`).join('')+'</div>';
+  if(tab=='settings'){
+    h+=`<div class=row><input id=s1 placeholder="Lien Discord" value="${esc(D.settings.discord)}"><input id=s2 placeholder="Lien Tebex" value="${esc(D.settings.tebex)}"></div><br><button class="btn b" onclick="saveS()">Enregistrer</button>`;
+  }else{
+    const f=F[tab];
+    h+='<div class=row>'+f.map(([k,l,o])=>o?`<select id=n_${k}>${o.map(x=>`<option>${x}</option>`).join('')}</select>`:`<input id=n_${k} placeholder="${l}">`).join('')+`<button class="btn r" onclick="add()">Ajouter</button></div>`;
+    h+='<div style="overflow:auto"><table><tr>'+f.map(x=>`<th>${x[1]}</th>`).join('')+'<th></th></tr>'
+      +D[tab].map(it=>'<tr>'+f.map(([k,,o])=>`<td>${o?`<select onchange="upd('${it.id}','${k}',this.value)">${o.map(x=>`<option ${x==it[k]?'selected':''}>${x}</option>`).join('')}</select>`:`<input value="${esc(it[k])}" onchange="upd('${it.id}','${k}',this.value)">`}</td>`).join('')
+      +`<td><button class="btn x" onclick="del('${it.id}')">Suppr.</button></td></tr>`).join('')+'</table></div>';
+  }
+  A.innerHTML=h;
+}
 async function add(){const b={};F[tab].forEach(([k])=>b[k]=document.getElementById('n_'+k).value);D[tab].push(await api(tab,'POST',b));draw()}
 async function upd(id,k,v){await api(tab+'/'+id,'PUT',{[k]:v})}
 async function del(id){if(!confirm('Supprimer ?'))return;await api(tab+'/'+id,'DELETE');D[tab]=D[tab].filter(x=>x.id!=id);draw()}
-async function saveS(){D.settings=await api('settings','PUT',{discord:s1.value,tebex:s2.value});alert('Enregistré')}
-tok?load().catch(()=>{}):login();
+async function saveS(){D.settings=await api('settings','PUT',{discord:document.getElementById('s1').value,tebex:document.getElementById('s2').value});alert('Enregistré')}
+
+if(tok)start();else PW.focus();
 </script></body></html>
