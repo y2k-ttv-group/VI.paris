@@ -23,5 +23,5 @@ app.put('/api/:c/:id',auth,(q,r)=>{if(!ok(q.params.c))return r.sendStatus(404);
   db[q.params.c][i]={...db[q.params.c][i],...q.body,id:q.params.id};save();r.json(db[q.params.c][i])});
 app.delete('/api/:c/:id',auth,(q,r)=>{if(!ok(q.params.c))return r.sendStatus(404);
   db[q.params.c]=db[q.params.c].filter(x=>x.id!==q.params.id);save();r.sendStatus(204)});
-app.use(express.static(path.join(__dirname,'public')));
+['index.html','admin.html','style.css','logo.png'].forEach(f=>app.get(f==='index.html'?['/','/index.html']:'/'+f,(q,r)=>r.sendFile(path.join(__dirname,f))));
 app.listen(process.env.PORT||3000,()=>console.log('OK'));
